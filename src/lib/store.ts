@@ -3,7 +3,9 @@ import path from "node:path";
 import mock from "@/data/mock.json";
 import type { Booking, Customer } from "@/lib/types";
 
-const file = path.join(process.cwd(), "db.json");
+// Vercel's filesystem is read-only except /tmp.
+const dir = process.env.VERCEL ? "/tmp" : process.cwd();
+const file = path.join(dir, "db.json");
 
 type Data = { bookings: Booking[]; customers: Customer[] };
 
