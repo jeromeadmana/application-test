@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ExampleIQ — Ride Booking Form
 
-## Getting Started
+A single-page ride-booking form built with Next.js. Enter a trip, validate the
+details, recognize returning customers by phone, and confirm with live
+distance + travel time from Google Maps.
 
-First, run the development server:
+## Features
+
+- **Matches the layout** — One-way/Hourly, Pickup (date/time + location), Drop off, Contact, passengers.
+- **Responsive** — single column on mobile, two columns on larger screens.
+- **Input validation** — date, time, pickup, drop-off, phone, name/email, passengers, with inline errors.
+- **Google Maps distance + travel time** — computed server-side via the Distance Matrix API, shown on the confirmation page.
+- **Phone recognition** — known numbers are greeted by first name and auto-filled; unknown numbers are asked for first name, last name, and email, then saved.
+- **Mock API** — submit persists to a JSON store and the confirmation page reads it back.
+
+## Tech stack
+
+- [Next.js 15](https://nextjs.org/) (App Router) + React 19
+- TypeScript
+- Tailwind CSS v4
+- [lucide-react](https://lucide.dev/) icons, [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) flags
+- JSON file store (no database)
+
+## Getting started
+
+### 1. Install
+
+```bash
+npm install
+```
+
+### 2. Add a Google Maps API key
+
+Create `.env.local` in the project root:
+
+```bash
+GOOGLE_MAPS_API_KEY=your_key_here
+```
+
+Enable the **Distance Matrix API** (and Billing) for the project in the
+[Google Cloud Console](https://console.cloud.google.com/). Without a key the
+form still works — the confirmation page just shows a distance error instead of
+the mileage.
+
+### 3. Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Fill in the form and press **Continue**. Inputs are validated client-side.
+2. The form `POST`s to `/api/bookings`, which saves the booking (and the
+   customer, keyed by phone) and returns a reference id.
+3. You're redirected to `/confirm/[id]`, which fetches `/api/bookings/[id]` —
+   the booking enriched with distance and travel time.
 
-## Learn More
+Returning to the form and entering the same number again greets the customer by
+name and pre-fills their details.
 
-To learn more about Next.js, take a look at the following resources:
+## API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/bookings` | Create a booking, upsert the customer |
+| `GET` | `/api/bookings` | List bookings |
+| `GET` | `/api/bookings/[id]` | Get a booking + distance/travel time |
+| `GET` | `/api/customers?phone=` | Look up a customer by phone |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+src/
+  app/
+    page.tsx                 # the booking form
+    confirm/[id]/            # confirmation page (server wrapper + client view)
+    api/                     # bookings + customers routes
+  lib/
+    store.ts                 # JSON file store (bookings + customers)
+    distance.ts              # Google Distance Matrix call
+    phone.ts                 # phone normalization
+    types.ts                 # shared types
+  data/
+    addresses.json           # mock pickup / drop-off addresses
+    mock.json                # seed for the store
+  instrumentation.ts         # resets the store on each server start
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Fresh data each run.** The store file (`db.json`) is deleted on every server
+  start and re-seeded from `src/data/mock.json`, so each run begins empty.
+- **Phone numbers.** US and Canada use `+1`, Australia uses `+61`. Numbers are
+  normalized (digits only, leading US `1` dropped) so formatting doesn't matter.
+- **Addresses.** Pickup and drop-off lists in `src/data/addresses.json` are
+  disjoint — an address never appears in both.
+
+## Scripts
+
+```bash
+npm run dev     # start the dev server
+npm run build   # production build
+npm run start   # run the production build
+npm run lint    # eslint
+```

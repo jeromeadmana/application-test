@@ -1,0 +1,16 @@
+{
+  "pickup": [
+    "Clintons Bar & Grille, High Street, Clinton, MA, USA",
+    "Worcester Union Station, Worcester, MA, USA",
+    "Harvard Square, Cambridge, MA, USA",
+    "Quincy Market, Boston, MA, USA",
+    "Downtown Crossing, Boston, MA, USA"
+  ],
+  "dropoff": [
+    "Logan Airport Terminal A, Boston, MA, USA",
+    "Logan Airport Terminal B, Boston, MA, USA",
+    "Logan Airport Terminal C, Boston, MA, USA",
+    "T.F. Green Airport, Providence, RI, USA",
+    "Manchester-Boston Regional Airport, Manchester, NH, USA"
+  ]
+}
